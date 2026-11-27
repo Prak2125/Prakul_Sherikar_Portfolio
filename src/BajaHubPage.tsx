@@ -5,10 +5,24 @@ import { sitePath } from './sitePath'
 const heroImage = sitePath('/assets/projects/baja/vehicle-golden-trees.jpg')
 const cncCadImage = sitePath('/Upright%20CAD%20Isometric%20Image.jpg')
 
-const frontUprightProjects = [
+interface BajaProjectCardItem {
+  title: string
+  href: string
+  status: string
+  description: string
+  stage?: string
+  outcome?: string
+  personality: string
+  image?: string
+  imageAlt?: string
+}
+
+const frontUprightProjects: BajaProjectCardItem[] = [
   {
     title: 'CNC-Machined Upright',
-    status: 'Manufactured and installed · Baja SAE Ohio 2026',
+    status: 'Manufactured & installed',
+    outcome: 'Baja SAE Ohio 2026',
+    personality: 'We survived comp!',
     href: '/projects/baja-upright/cnc-upright',
     image: cncCadImage,
     imageAlt: 'Isometric CAD rendering of the complete CNC-machined front upright',
@@ -16,29 +30,38 @@ const frontUprightProjects = [
   },
   {
     title: 'Welded Upright',
-    href: '/projects/baja-upright/welded-upright',
     status: 'In development',
-    description: 'I am developing a spindle-based backup with vertical spherical-bearing mounting; the manufacturing split is not finalized.',
+    stage: 'Structural analysis · FEA preparation',
+    personality: 'Getting my forces together for ANSYS.',
+    href: '/projects/baja-upright/welded-upright',
+    image: sitePath('/assets/projects/baja-welded/current-welded-upright-cad.png'),
+    imageAlt: 'Current CAD iteration of the spindle-based welded Baja upright concept',
+    description: 'Developing a welded backup upright through steering-clearance redesign, RCVD-based load calculations, and spindle diameter comparisons.',
   },
 ]
 
-const portalResearch = {
+const portalResearch: BajaProjectCardItem = {
   title: 'Portal Upright Research',
-  status: 'Not started',
+  status: 'Planned',
+  stage: 'Research not started',
+  personality: 'Collecting dust—for now.',
   href: '/projects/baja-upright/portal-upright',
   description: 'Separate portal-upright study.',
 }
 
-function ProjectCard({ item, index }: { item: (typeof frontUprightProjects)[number] | typeof portalResearch; index: number }) {
-  const image = 'image' in item ? item.image : undefined
-  const imageAlt = 'imageAlt' in item ? item.imageAlt : undefined
+function ProjectCard({ item, index }: { item: BajaProjectCardItem; index: number }) {
+  const image = item.image
+  const imageAlt = item.imageAlt
   return (
-    <a className={`baja-project-card${image ? ' baja-project-card--cnc' : ''}`} href={sitePath(item.href)}>
-      {image && imageAlt && <span className="baja-project-card__visual"><img src={image} alt={imageAlt} /><span className="baja-project-card__index">BAJA / 0{index + 1}</span></span>}
+    <a className={`baja-project-card${image ? ' baja-project-card--with-image' : ''}${item.title === 'CNC-Machined Upright' ? ' baja-project-card--cnc' : ''}${item.title === 'Welded Upright' ? ' baja-project-card--welded' : ''}`} href={sitePath(item.href)}>
+      {image && imageAlt && <span className="baja-project-card__visual"><img src={image} alt={imageAlt} width={item.title === 'Welded Upright' ? 495 : 535} height={item.title === 'Welded Upright' ? 760 : 650} loading="lazy" /><span className="baja-project-card__index">BAJA / 0{index + 1}</span></span>}
       <span className="baja-project-card__body">
-        <span className="baja-project-card__meta">{!image && <span className="baja-project-card__meta-index">BAJA / 0{index + 1}</span>}<span className={`baja-project-card__status${item.status === 'Not started' ? ' baja-project-card__status--planned' : ''}`}>{item.status}</span><span className="baja-project-card__arrow" aria-hidden="true">↗</span></span>
+        <span className="baja-project-card__meta">{!image && <span className="baja-project-card__meta-index">BAJA / 0{index + 1}</span>}<span className={`baja-project-card__status${item.status === 'Planned' ? ' baja-project-card__status--planned' : ''}`}>{item.status}</span><span className="baja-project-card__arrow" aria-hidden="true">↗</span></span>
         <strong>{item.title}</strong>
-        <span>{item.description}</span>
+        <span className="baja-project-card__personality">{item.personality}</span>
+        {item.outcome && <span className="baja-project-card__outcome">{item.outcome}</span>}
+        {item.stage && <span className="baja-project-card__stage">{item.stage}</span>}
+        <span className="baja-project-card__description">{item.description}</span>
         <span className="baja-project-card__action">View project details <span aria-hidden="true">→</span></span>
       </span>
     </a>
@@ -129,7 +152,7 @@ function BajaHubPage() {
           </ol>
           <p className="baja-workflow__sequence">CNC path: calculations <span>→</span> initial CAD <span>→</span> FEA <span>→</span> geometry iteration <span>→</span> manufacturability <span>→</span> critical dimensions and tolerance checks</p>
         </section>
-        <p className="baja-workflow__welded-note"><strong>Welded upright:</strong> active work on weld joints, spindle integration, bearing arrangement, fabrication, and clearance.</p>
+        <p className="baja-workflow__welded-note"><strong>Welded upright:</strong> development is focused on steering clearance, load calculations, spindle integration, and ANSYS preparation.</p>
         <nav className="project-detail-nav" aria-label="Project navigation"><a className="text-link" href={sitePath('/projects')}>All projects <span aria-hidden="true">↗</span></a><Pill tone="accent">Longhorn Baja SAE</Pill></nav>
       </main>
     </PageLayout>

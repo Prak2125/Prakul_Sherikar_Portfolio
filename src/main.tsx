@@ -8,6 +8,7 @@ import ProjectDetailPage from './ProjectDetailPage'
 import ProjectsPage from './ProjectsPage'
 import ResumePage from './ResumePage'
 import ContactPage from './ContactPage'
+import { getCanonicalUrl, getPageMetadata } from './seo'
 import './styles.css'
 
 const basePrefix = import.meta.env.BASE_URL.replace(/\/$/, '')
@@ -18,6 +19,24 @@ const appPath = basePrefix && pathname.startsWith(`${basePrefix}/`)
     ? '/'
     : pathname
 const currentPath = appPath.replace(/\/+$/, '') || '/'
+const metadata = getPageMetadata(currentPath)
+const description = document.querySelector<HTMLMetaElement>('meta[name="description"]')
+const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+if (metadata) {
+  document.title = metadata.title
+  if (description) description.content = metadata.description
+  if (canonical) canonical.href = getCanonicalUrl(currentPath)
+  else {
+    const link = document.createElement('link')
+    link.rel = 'canonical'
+    link.href = getCanonicalUrl(currentPath)
+    document.head.append(link)
+  }
+} else {
+  document.title = 'Page not found | Prakul Sherikar'
+  if (description) description.content = 'This page is not available in Prakul Sherikar’s portfolio.'
+  canonical?.remove()
+}
 const bajaWorkstreamMatch = currentPath.match(/^\/projects\/baja-upright\/(cnc-upright|welded-upright|portal-upright)$/)
 const detailMatch = currentPath.match(/^\/projects\/([^/]+)$/)
 const projectId = detailMatch ? decodeURIComponent(detailMatch[1]) : undefined

@@ -153,7 +153,6 @@ export function CncUprightContent() {
           <li>Used ANSYS FEA to guide separate lower control-arm and brake-tab revisions.</li>
           <li>Selected the bearing arrangement and incorporated machinist and assembly feedback.</li>
           <li>Reduced front-upright mass by 15% relative to the original design.</li>
-          <li>My scope was the upright; the hub was a separate component.</li>
         </ul></section>
         <section className="cnc-overview__constraints"><h3>Constraints & design consequences</h3><dl>
           <div><dt>Wheel size and brake caliper</dt><dd>Established early; the upright had to fit the wheel-end envelope.</dd></div>
@@ -220,7 +219,7 @@ export function CncUprightContent() {
     <div id="cnc-competition-takeaways" data-cnc-section className="cnc-case-study__group">
     <header className="case-study-chapter"><span className="eyebrow">06 / CNC UPRIGHT</span><h2>06 — Competition & takeaways</h2><p>The installed view shows the upright in vehicle context. The observed hub failure is documented separately from upright design and FEA.</p></header>
     <Editorial id="installed-hardware-title" eyebrow="06 / INSTALLED HARDWARE" title="Upright in the vehicle" caption="Machined front upright installed within the suspension, brake, and wheel assembly." figure={<img className="baja-editorial-image baja-editorial-image--installed" src={sitePath('/assets/projects/baja/installed-upright-wheel-end-workshop.jpg')} alt="Machined front upright installed inside the wheel envelope, connected to the control arms, brake, and tire" width={1200} height={992} loading="lazy" />} reverse>
-      <p className="baja-detail-copy">The installed view shows how the front upright sits within the vehicle’s wheel-end and suspension packaging. The pictured hub is a separate component; I designed the upright, not the hub.</p>
+      <p className="baja-detail-copy">The installed view shows how the front upright sits within the vehicle’s wheel-end and suspension packaging.</p>
     </Editorial>
 
     <Editorial id="cnc-assembly-feedback-title" eyebrow="PROTOTYPE ASSEMBLY / BEFORE FINAL MACHINING" title="Resolve fit issues on printed prototypes" caption="Connecting the 3D-printed front upright prototype to the control arms during wheels-down assembly." figure={<img className="baja-editorial-image baja-editorial-image--assembly-photo" src={sitePath('/assets/projects/baja/prototype-upright-assembly.jpg')} alt="Team members connecting the white 3D-printed front upright prototype to the vehicle’s control arms" width={1200} height={939} loading="lazy" />}>
@@ -231,7 +230,7 @@ export function CncUprightContent() {
     <section id="competition-feedback" className="baja-detail-section baja-failure-note" aria-labelledby="competition-feedback-title">
       <div className="baja-editorial-row">
         <figure className="baja-editorial-figure"><img className="baja-editorial-image baja-editorial-image--competition" src={sitePath('/assets/projects/baja/competition-vehicle-thumbs-up.jpg')} alt="Baja vehicle at competition with a driver inside giving a thumbs-up; the CNC-machined front uprights are installed" width={1600} height={998} loading="lazy" /><figcaption>The Baja vehicle at competition with my CNC-machined front uprights installed.</figcaption></figure>
-        <div className="baja-editorial-copy"><span className="eyebrow">COMPETITION EXPERIENCE / SEPARATE COMPONENT</span><h3 id="competition-feedback-title" className="baja-failure-note__title">Front-left hub failure</h3><p className="baja-detail-copy">Following a collision, the rotor began contacting the caliper, and the driver reported increased resistance to rotation at the left wheel. The hub subsequently fractured and was reported to be very hot. Our team suspects fatigue contributed to the fracture, but the failure mechanism and the collision’s contribution have not been confirmed.</p><p className="baja-comparison__note">I designed the front upright, not the hub. This failure account is separate from the upright’s structural FEA.</p></div>
+        <div className="baja-editorial-copy"><span className="eyebrow">COMPETITION EXPERIENCE / SEPARATE COMPONENT</span><h3 id="competition-feedback-title" className="baja-failure-note__title">Front-left hub failure</h3><p className="baja-detail-copy">Following a collision, the rotor began contacting the caliper, and the driver reported increased resistance to rotation at the left wheel. The hub subsequently fractured and was reported to be very hot.</p><CncEvidenceFigure src={sitePath('/hub-shaft-fracture-hub-view.jpg')} alt="Hub-shaft fracture photographed from the hub side" caption="Hub-shaft fracture · hub-side view" /><p className="baja-comparison__note">The hub is separate from my upright; this incident is distinct from the upright’s structural FEA.</p></div>
       </div>
     </section>
     </div>

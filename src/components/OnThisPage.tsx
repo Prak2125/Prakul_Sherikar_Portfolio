@@ -5,7 +5,7 @@ export interface PageSectionLink {
   label: string
 }
 
-export function OnThisPage({ sections }: { sections: PageSectionLink[] }) {
+export function OnThisPage({ sections, showCurrentInSummary = false }: { sections: PageSectionLink[]; showCurrentInSummary?: boolean }) {
   const [active, setActive] = useState(sections[0]?.id ?? '')
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -29,9 +29,12 @@ export function OnThisPage({ sections }: { sections: PageSectionLink[] }) {
     updateActiveSection()
     window.addEventListener('scroll', updateActiveSection, { passive: true })
     window.addEventListener('resize', updateActiveSection)
+    const sectionResizeObserver = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(updateActiveSection)
+    targets.forEach((target) => sectionResizeObserver?.observe(target))
     return () => {
       window.removeEventListener('scroll', updateActiveSection)
       window.removeEventListener('resize', updateActiveSection)
+      sectionResizeObserver?.disconnect()
     }
   }, [sections])
 
@@ -48,7 +51,7 @@ export function OnThisPage({ sections }: { sections: PageSectionLink[] }) {
         <nav aria-label="Project sections">{links}</nav>
       </aside>
       <details className="on-this-page-mobile" open={mobileOpen} onToggle={(event) => setMobileOpen(event.currentTarget.open)}>
-        <summary>On this page <span aria-hidden="true">{mobileOpen ? '−' : '+'}</span></summary>
+        <summary><span>On this page{showCurrentInSummary && active ? ` · ${sections.find(({ id }) => id === active)?.label.replace(/^\d+ — /, '') ?? ''}` : ''}</span><span aria-hidden="true">{mobileOpen ? '−' : '+'}</span></summary>
         <nav aria-label="Project sections">{links}</nav>
       </details>
     </>

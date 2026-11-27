@@ -1,10 +1,11 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 // @ts-ignore Node built-ins are available to Vite, but this project omits @types/node.
-import { copyFile, mkdir, rm } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 // @ts-ignore Node built-ins are available to Vite, but this project omits @types/node.
 import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
+import { getCanonicalUrl, pageMetadata, SITE_BASE_PATH } from './src/seo'
 
 const nativeCadFilename = 'dDYN0005_SteeringKnuckleRight_REV04_V02_Machinable Version C+.SLDPRT'
 
@@ -55,18 +56,19 @@ function excludeNativeCadFromBuild(): Plugin {
   }
 }
 
-const directRoutes = [
-  'projects',
-  'projects/baja-upright',
-  'projects/baja-upright/cnc-upright',
-  'projects/baja-upright/welded-upright',
-  'projects/baja-upright/portal-upright',
-  'projects/cold-plate',
-  'projects/sim-wheel',
-  'projects/chessbot',
-  'resume',
-  'contact',
-]
+function escapeHtml(value: string): string {
+  const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
+  return value.replace(/[&<>"']/g, (character) => entities[character])
+}
+
+function withPageMetadata(html: string, page: (typeof pageMetadata)[number]): string {
+  const description = `<meta name="description" content="${escapeHtml(page.description)}" />`
+  const canonical = `<link rel="canonical" href="${getCanonicalUrl(page.path)}" />`
+  return html
+    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(page.title)}</title>`)
+    .replace(/<meta\s+name="description"[^>]*\/?\s*>/i, description)
+    .replace(/<link\s+rel="canonical"[^>]*\/?\s*>/i, canonical)
+}
 
 function emitStaticRoutePages(): Plugin {
   let outputDirectory = ''
@@ -78,17 +80,23 @@ function emitStaticRoutePages(): Plugin {
     },
     async closeBundle() {
       const indexPage = resolve(outputDirectory, 'index.html')
-      await Promise.all(directRoutes.map(async (route) => {
-        const routeDirectory = resolve(outputDirectory, route)
+      const indexHtml = await readFile(indexPage, 'utf8')
+      const publicRoutes = pageMetadata.filter((page) => page.path !== '/')
+      await Promise.all(publicRoutes.map(async (page) => {
+        const routeDirectory = resolve(outputDirectory, page.path.replace(/^\//, ''))
         await mkdir(routeDirectory, { recursive: true })
-        await copyFile(indexPage, resolve(routeDirectory, 'index.html'))
+        await writeFile(resolve(routeDirectory, 'index.html'), withPageMetadata(indexHtml, page))
       }))
-      await copyFile(indexPage, resolve(outputDirectory, '404.html'))
+      const notFoundHtml = indexHtml
+        .replace(/<title>[\s\S]*?<\/title>/i, '<title>Page not found | Prakul Sherikar</title>')
+        .replace(/<meta\s+name="description"[^>]*\/?\s*>/i, '<meta name="description" content="This page is not available in Prakul Sherikar’s portfolio." />')
+        .replace(/\s*<link\s+rel="canonical"[^>]*\/?\s*>/i, '')
+      await writeFile(resolve(outputDirectory, '404.html'), notFoundHtml)
     },
   }
 }
 
 export default defineConfig(({ command }) => ({
-  base: command === 'build' ? '/Prakul_Sherikar_Portfolio/' : '/',
+  base: command === 'build' ? SITE_BASE_PATH : '/',
   plugins: [react(), blockNativeCadRequests(), excludeNativeCadFromBuild(), emitStaticRoutePages()],
 }))
